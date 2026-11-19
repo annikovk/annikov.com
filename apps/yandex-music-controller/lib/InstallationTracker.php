@@ -87,6 +87,9 @@ class InstallationTracker
                 'new_installations_24h' => 0,
                 'new_installations_7d' => 0,
                 'new_installations_30d' => 0,
+                'inactive_installations_24h' => 0,
+                'inactive_installations_7d' => 0,
+                'inactive_installations_30d' => 0,
                 'platform_breakdown' => [],
                 'yandex_music_detection_rate' => 0,
             ];
@@ -154,6 +157,30 @@ class InstallationTracker
                          GROUP BY installation_id
                      ) first_reports
                      WHERE first_seen >= ?',
+                    $params
+                );
+                $stats[$key] = $result !== null ? (int)$result['count'] : 0;
+            }
+
+            // Inactive installations per period: installation_ids whose last-ever report
+            // was before the period cutoff (appeared historically but not within the period)
+            foreach ([
+                'inactive_installations_24h' => time() - (24 * 3600),
+                'inactive_installations_7d'  => time() - (7 * 24 * 3600),
+                'inactive_installations_30d' => time() - (30 * 24 * 3600),
+            ] as $key => $cutoff) {
+                $params = [];
+                $filterClause = $this->buildFilterConditions($filters, $params);
+                $params[] = $cutoff;
+                $result = $this->db->fetchOne(
+                    'SELECT COUNT(*) as count
+                     FROM (
+                         SELECT installation_id, MAX(timestamp) as last_seen
+                         FROM installations
+                         WHERE installation_id IS NOT NULL AND installation_id != ""' . $filterClause . '
+                         GROUP BY installation_id
+                     ) last_reports
+                     WHERE last_seen < ?',
                     $params
                 );
                 $stats[$key] = $result !== null ? (int)$result['count'] : 0;
@@ -247,12 +274,13 @@ class InstallationTracker
      * @param array $filters Optional filters (ip, installation_id, version)
      * @return array Recent installations
      */
-    public function getRecentInstallations(int $limit = 50, array $filters = []): array
+    public function getRecentInstallations(int $limit = 50, array $filters = [], int $offset = 0): array
     {
         try {
             $params = [];
             $filterClause = $this->buildFilterConditions($filters, $params, 'i1');
             $params[] = $limit;
+            $params[] = max($offset, 0);
             // Get the latest report for each installation_id
             return $this->db->fetchAll(
                 'SELECT i1.*
@@ -265,11 +293,40 @@ class InstallationTracker
                  ) i2 ON i1.id = i2.max_id
                  WHERE 1=1' . $filterClause . '
                  ORDER BY i1.id DESC
-                 LIMIT ?',
+                 LIMIT ? OFFSET ?',
                 $params
             );
         } catch (PDOException $e) {
             return [];
+        }
+    }
+
+    /**
+     * Count of unique installations matching filters. Used for pagination.
+     *
+     * @param array $filters Optional filters (ip, installation_id, version)
+     * @return int Distinct installation count
+     */
+    public function getRecentInstallationsCount(array $filters = []): int
+    {
+        try {
+            $params = [];
+            $filterClause = $this->buildFilterConditions($filters, $params, 'i1');
+            $row = $this->db->fetchOne(
+                'SELECT COUNT(*) AS c
+                 FROM installations i1
+                 INNER JOIN (
+                     SELECT installation_id, MAX(id) as max_id
+                     FROM installations
+                     WHERE installation_id IS NOT NULL AND installation_id != ""
+                     GROUP BY installation_id
+                 ) i2 ON i1.id = i2.max_id
+                 WHERE 1=1' . $filterClause,
+                $params
+            );
+            return $row !== null ? (int)$row['c'] : 0;
+        } catch (PDOException $e) {
+            return 0;
         }
     }
 

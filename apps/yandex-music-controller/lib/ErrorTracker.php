@@ -154,15 +154,19 @@ class ErrorTracker
      * @param array $filters Optional filters (ip, installation_id, version)
      * @return array Recent error groups
      */
-    public function getRecentErrors(int $limit = 50, array $filters = []): array
+    public function getRecentErrors(int $limit = 50, array $filters = [], int $offset = 0): array
     {
         try {
-            // Fetch more errors than limit to have enough data for grouping
-            $fetchLimit = $limit * 4;
+            // Fetch more raw rows than `limit` because grouping collapses many rows.
+            // To paginate accurately we also need to skip enough rows to cover
+            // previously-seen groups, so apply the same 4x multiplier to offset.
+            $fetchLimit  = max($limit * 4, 1);
+            $fetchOffset = max($offset * 4, 0);
 
             $params = [];
             $filterClause = $this->buildFilterConditions($filters, $params, 'e');
             $params[] = $fetchLimit;
+            $params[] = $fetchOffset;
 
             // Get recent errors with latest installation data joined.
             // platform comes directly from errors table (e.*).
@@ -188,7 +192,7 @@ class ErrorTracker
                     )
                 WHERE 1=1' . $filterClause . '
                 ORDER BY e.id DESC
-                LIMIT ?',
+                LIMIT ? OFFSET ?',
                 $params
             );
 
@@ -200,6 +204,28 @@ class ErrorTracker
 
         } catch (PDOException $e) {
             return [];
+        }
+    }
+
+    /**
+     * Approximate count of error rows matching filters (raw rows, not grouped).
+     * Used to drive pagination; the grouped count differs slightly per page.
+     *
+     * @param array $filters Optional filters (ip, installation_id, version)
+     * @return int Row count
+     */
+    public function getRecentErrorsCount(array $filters = []): int
+    {
+        try {
+            $params = [];
+            $filterClause = $this->buildFilterConditions($filters, $params, 'e');
+            $row = $this->db->fetchOne(
+                'SELECT COUNT(*) AS c FROM errors e WHERE 1=1' . $filterClause,
+                $params
+            );
+            return $row !== null ? (int)$row['c'] : 0;
+        } catch (PDOException $e) {
+            return 0;
         }
     }
 

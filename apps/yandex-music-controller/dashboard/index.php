@@ -18,6 +18,28 @@ $filterIP         = isset($_GET['ip'])              && $_GET['ip'] !== ''       
 $filterInstallId  = isset($_GET['installation_id']) && $_GET['installation_id'] !== '' ? substr(trim($_GET['installation_id']), 0, 255) : null;
 $activeFilters = array_filter(['version' => $filterVersion, 'ip' => $filterIP, 'installation_id' => $filterInstallId]);
 
+// Pagination: page sizes are fixed so the rendered HTML stays well under the
+// 1 MB ModSecurity response body limit even with long stack traces.
+$INSTALLS_PER_PAGE = 25;
+$ERRORS_PER_PAGE   = 15;
+$STACK_TRACE_MAX   = 2000; // chars embedded in data-stack-trace attribute
+
+$installsPage = max(1, (int)($_GET['installs_page'] ?? 1));
+$errorsPage   = max(1, (int)($_GET['errors_page']   ?? 1));
+
+/**
+ * Build a URL preserving every current GET param except the ones overridden.
+ */
+function paginateUrl(array $overrides): string
+{
+    $params = $_GET;
+    foreach ($overrides as $k => $v) {
+        if ($v === null) { unset($params[$k]); } else { $params[$k] = $v; }
+    }
+    $qs = http_build_query($params);
+    return '?' . $qs;
+}
+
 try {
     $db = Database::getInstance($config['database']);
     $tracker = new ActionTracker($db);
@@ -32,16 +54,34 @@ try {
     $installationStats = $installationTracker->getStats($activeFilters);
     $versionBreakdown = $installationTracker->getVersionBreakdown($activeFilters);
     $osBreakdown = $installationTracker->getOSBreakdown($activeFilters);
-    $recentInstallations = $installationTracker->getRecentInstallations(50, $activeFilters);
+    $installsTotal       = $installationTracker->getRecentInstallationsCount($activeFilters);
+    $installsTotalPages  = max(1, (int)ceil($installsTotal / $INSTALLS_PER_PAGE));
+    if ($installsPage > $installsTotalPages) { $installsPage = $installsTotalPages; }
+    $recentInstallations = $installationTracker->getRecentInstallations(
+        $INSTALLS_PER_PAGE,
+        $activeFilters,
+        ($installsPage - 1) * $INSTALLS_PER_PAGE
+    );
 
     // Get error statistics (filtered)
     $errorTracker = new ErrorTracker($db);
     $errorStats = $errorTracker->getStats($activeFilters);
-    $recentErrors = $errorTracker->getRecentErrors(50, $activeFilters);
+    $errorsRawTotal   = $errorTracker->getRecentErrorsCount($activeFilters);
+    // Errors are grouped after fetch, so total pages is an approximation based
+    // on raw rows / (4 * page size); enough for Prev/Next-style navigation.
+    $errorsTotalPages = max(1, (int)ceil($errorsRawTotal / max(1, $ERRORS_PER_PAGE * 4)));
+    if ($errorsPage > $errorsTotalPages) { $errorsPage = $errorsTotalPages; }
+    $recentErrors = $errorTracker->getRecentErrors(
+        $ERRORS_PER_PAGE,
+        $activeFilters,
+        ($errorsPage - 1) * $ERRORS_PER_PAGE
+    );
 
-    // Fetch available filter options (always unfiltered, for dropdown population)
+    // Fetch available filter options (always unfiltered, for dropdown population).
+    // Capped tightly to keep the HTML payload small; rarely-used IPs / install
+    // IDs can still be entered via the text input above the dropdown.
     $availableVersions = $db->fetchAll(
-        "SELECT DISTINCT plugin_version as version FROM installations WHERE plugin_version IS NOT NULL AND plugin_version != '' ORDER BY plugin_version DESC LIMIT 100"
+        "SELECT DISTINCT plugin_version as version FROM installations WHERE plugin_version IS NOT NULL AND plugin_version != '' ORDER BY plugin_version DESC LIMIT 50"
     );
     $availableIPs = $db->fetchAll(
         "SELECT ip_address FROM (
@@ -50,14 +90,14 @@ try {
             SELECT ip_address FROM installations WHERE ip_address IS NOT NULL AND ip_address != ''
             UNION
             SELECT ip_address FROM errors WHERE ip_address IS NOT NULL AND ip_address != ''
-        ) c GROUP BY ip_address ORDER BY ip_address LIMIT 500"
+        ) c GROUP BY ip_address ORDER BY ip_address LIMIT 100"
     );
     $availableInstallationIds = $db->fetchAll(
         "SELECT installation_id FROM (
             SELECT installation_id FROM installations WHERE installation_id IS NOT NULL AND installation_id != ''
             UNION
             SELECT installation_id FROM errors WHERE installation_id IS NOT NULL AND installation_id != ''
-        ) c GROUP BY installation_id ORDER BY installation_id LIMIT 500"
+        ) c GROUP BY installation_id ORDER BY installation_id LIMIT 100"
     );
 
 } catch (Exception $e) {
@@ -73,6 +113,8 @@ try {
     $availableVersions = [];
     $availableIPs = [];
     $availableInstallationIds = [];
+    $installsTotal = $installsTotalPages = 0;
+    $errorsRawTotal = $errorsTotalPages = 0;
 }
 ?>
 <!DOCTYPE html>
@@ -241,6 +283,26 @@ try {
             border: 1px solid var(--border);
             margin-bottom: 24px;
         }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 16px;
+            font-size: 13px;
+        }
+        .pagination a,
+        .pagination .disabled {
+            padding: 6px 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            text-decoration: none;
+            color: var(--accent);
+        }
+        .pagination a:hover { background: var(--hover-bg); }
+        .pagination .disabled { color: var(--text-secondary); opacity: 0.5; cursor: default; }
+        .pagination .page-info { color: var(--text-secondary); }
 
         h2 {
             font-size: 18px;
@@ -845,17 +907,17 @@ try {
                     <div class="stat-card">
                         <div class="stat-label">Installations (24h)</div>
                         <div class="stat-value"><?= number_format($installationStats['installations_24h']) ?></div>
-                        <div class="stat-sub"><?= number_format($installationStats['new_installations_24h']) ?> new</div>
+                        <div class="stat-sub"><?= number_format($installationStats['new_installations_24h']) ?> new &middot; <?= number_format($installationStats['inactive_installations_24h']) ?> inactive</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-label">Installations (7d)</div>
                         <div class="stat-value"><?= number_format($installationStats['installations_7d']) ?></div>
-                        <div class="stat-sub"><?= number_format($installationStats['new_installations_7d']) ?> new</div>
+                        <div class="stat-sub"><?= number_format($installationStats['new_installations_7d']) ?> new &middot; <?= number_format($installationStats['inactive_installations_7d']) ?> inactive</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-label">Installations (30d)</div>
                         <div class="stat-value"><?= number_format($installationStats['installations_30d']) ?></div>
-                        <div class="stat-sub"><?= number_format($installationStats['new_installations_30d']) ?> new</div>
+                        <div class="stat-sub"><?= number_format($installationStats['new_installations_30d']) ?> new &middot; <?= number_format($installationStats['inactive_installations_30d']) ?> inactive</div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-label">YM Detection Rate</div>
@@ -921,6 +983,21 @@ try {
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+                    <?php if ($installsTotalPages > 1): ?>
+                    <nav class="pagination" aria-label="Installations pagination">
+                        <?php if ($installsPage > 1): ?>
+                            <a href="<?= htmlspecialchars(paginateUrl(['installs_page' => $installsPage - 1])) ?>">&laquo; Prev</a>
+                        <?php else: ?>
+                            <span class="disabled">&laquo; Prev</span>
+                        <?php endif; ?>
+                        <span class="page-info">Page <?= $installsPage ?> of <?= $installsTotalPages ?> &middot; <?= number_format($installsTotal) ?> total</span>
+                        <?php if ($installsPage < $installsTotalPages): ?>
+                            <a href="<?= htmlspecialchars(paginateUrl(['installs_page' => $installsPage + 1])) ?>">Next &raquo;</a>
+                        <?php else: ?>
+                            <span class="disabled">Next &raquo;</span>
+                        <?php endif; ?>
+                    </nav>
+                    <?php endif; ?>
                 </div>
                 <?php else: ?>
                 <div class="section">
@@ -1000,7 +1077,11 @@ try {
                                         <?php
                                         $fullMessage = htmlspecialchars($primary['error_message']);
                                         $isTruncated = strlen($fullMessage) > 100;
-                                        $stackTrace = !empty($primary['stack_trace']) ? htmlspecialchars($primary['stack_trace'], ENT_QUOTES) : '';
+                                        $rawStackTrace = $primary['stack_trace'] ?? '';
+                                        if (strlen($rawStackTrace) > $STACK_TRACE_MAX) {
+                                            $rawStackTrace = substr($rawStackTrace, 0, $STACK_TRACE_MAX) . "\n… [truncated, full trace available via DB]";
+                                        }
+                                        $stackTrace = $rawStackTrace !== '' ? htmlspecialchars($rawStackTrace, ENT_QUOTES) : '';
                                         ?>
                                         <span class="<?= $isTruncated ? 'error-message-truncated' : '' ?>"
                                               <?= $isTruncated ? 'data-full-message="' . $fullMessage . '"' : '' ?>
@@ -1055,7 +1136,11 @@ try {
                                         <?php
                                         $fullMessage = htmlspecialchars($error['error_message']);
                                         $isTruncated = strlen($fullMessage) > 100;
-                                        $stackTrace = !empty($error['stack_trace']) ? htmlspecialchars($error['stack_trace'], ENT_QUOTES) : '';
+                                        $rawStackTrace = $error['stack_trace'] ?? '';
+                                        if (strlen($rawStackTrace) > $STACK_TRACE_MAX) {
+                                            $rawStackTrace = substr($rawStackTrace, 0, $STACK_TRACE_MAX) . "\n… [truncated, full trace available via DB]";
+                                        }
+                                        $stackTrace = $rawStackTrace !== '' ? htmlspecialchars($rawStackTrace, ENT_QUOTES) : '';
                                         ?>
                                         <span class="<?= $isTruncated ? 'error-message-truncated' : '' ?>"
                                               <?= $isTruncated ? 'data-full-message="' . $fullMessage . '"' : '' ?>
@@ -1088,6 +1173,21 @@ try {
                             ?>
                         </tbody>
                     </table>
+                    <?php if ($errorsTotalPages > 1): ?>
+                    <nav class="pagination" aria-label="Errors pagination">
+                        <?php if ($errorsPage > 1): ?>
+                            <a href="<?= htmlspecialchars(paginateUrl(['errors_page' => $errorsPage - 1])) ?>">&laquo; Prev</a>
+                        <?php else: ?>
+                            <span class="disabled">&laquo; Prev</span>
+                        <?php endif; ?>
+                        <span class="page-info">Page <?= $errorsPage ?> of ~<?= $errorsTotalPages ?> &middot; ~<?= number_format($errorsRawTotal) ?> raw rows</span>
+                        <?php if ($errorsPage < $errorsTotalPages): ?>
+                            <a href="<?= htmlspecialchars(paginateUrl(['errors_page' => $errorsPage + 1])) ?>">Next &raquo;</a>
+                        <?php else: ?>
+                            <span class="disabled">Next &raquo;</span>
+                        <?php endif; ?>
+                    </nav>
+                    <?php endif; ?>
                 </div>
                 <?php else: ?>
                 <div class="section">
