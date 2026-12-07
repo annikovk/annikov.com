@@ -114,84 +114,92 @@ footer{margin-top:28px;color:var(--muted);font-size:13px}
 }
 
 @media print{
-  /* Preserve on-screen color theme and backgrounds */
-  html,body{background:var(--bg) !important;color:var(--fg) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:14px;line-height:1.4}
+  /* Tight, uniform page margins so the whole CV fits on a single sheet */
+  @page{size:A4 portrait;margin:9mm}
 
-  /* Keep layout similar to regular: two columns (aside + main content) */
+  /* Force a light theme in print so backgrounds/ink stay crisp regardless of OS dark mode */
+  :root{
+    --bg:#ffffff;--fg:#0f172a;--muted:#64748b;--accent:#4f46e5;
+    --chip:#f4f6ff;--border:#e5e7eb;--sidebar:#f8fafc;
+  }
+  html,body{background:#fff !important;color:var(--fg) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:9.6pt;line-height:1.32}
+
+  /* Two columns (aside + main content) */
   .actions{display:none}
   .print-website{display:block}
-  main{display:grid;grid-template-columns:240px 1fr;gap:20px}
-  aside{position:static;background:var(--sidebar);border:1px solid var(--border);box-shadow:none;padding:12px}
+  main{display:grid;grid-template-columns:210px 1fr;gap:16px}
+  aside{position:static;background:var(--sidebar);border:1px solid var(--border);box-shadow:none;padding:10px}
 
   /* Links keep accent color but no underlines for cleaner print */
   a{color:var(--accent);text-decoration:none}
 
-  /* Avoid awkward breaks inside blocks */
-  header,section,.profile,.job,.skill-tile{break-inside:avoid;page-break-inside:avoid}
+  /* Only avoid breaks inside the small atomic blocks — never on whole sections,
+     which would shove a tall block (e.g. Work Experience) onto a second page. */
+  .profile,.job,.skill-tile,.edu-item,.kv{break-inside:avoid;page-break-inside:avoid}
   .job ul,.list{margin-top:.1rem;margin-bottom:.1rem}
 
-  /* Extremely compact print layout to fit on one page */
-  .page{padding:12px;max-width:100%}
+  /* Compact print layout to fit on one page */
+  .page{padding:0;max-width:100%}
 
   /* Compact header */
-  header{margin-bottom:14px;padding-bottom:10px;gap:12px}
-  .avatar{width:56px !important;height:56px !important}
+  header{margin-bottom:10px;padding-bottom:8px;gap:12px}
+  .avatar{width:50px !important;height:50px !important}
   .identity{gap:10px}
-  .name{font-size:28px !important;line-height:1;margin:0}
-  .title{font-size:14px;margin-top:3px}
+  .name{font-size:22pt !important;line-height:1;margin:0}
+  .title{font-size:10.5pt;margin-top:2px}
 
   /* Compact sections */
-  section{margin-bottom:12px}
+  section{margin-bottom:9px}
   section:last-child{margin-bottom:0}
-  h2{font-size:15px;margin-bottom:8px;font-weight:700}
+  h2{font-size:11pt;margin-bottom:6px;font-weight:700}
 
   /* Compact jobs */
-  .job{margin:10px 0;padding-left:12px;border-left-width:2px}
+  .job{margin:8px 0;padding-left:10px;border-left-width:2px}
   .job:first-child{margin-top:0}
-  .job h3{font-size:16px;margin-bottom:2px}
-  .job .subhead{margin-bottom:5px;font-size:13px}
-  .job .subhead .logo{width:28px !important;height:28px !important;padding:3px}
+  .job h3{font-size:11.5pt;margin-bottom:2px}
+  .job .subhead{margin-bottom:4px;font-size:9pt}
+  .job .subhead .logo{width:24px !important;height:24px !important;padding:2px}
   .job ul{margin:.1rem 0 .1rem .5rem;padding:0}
-  .job li{margin-bottom:1px;line-height:1.4}
+  .job li{margin-bottom:1px;line-height:1.32}
 
   /* Compact profile */
-  .profile{padding:10px;margin-top:0}
-  .profile h3{margin:6px 0 3px 0;font-size:15px}
-  .profile p{margin:0 0 4px 0;font-size:13.5px;line-height:1.4}
+  .profile{padding:9px;margin-top:0}
+  .profile h3{margin:5px 0 3px 0;font-size:10.5pt}
+  .profile p{margin:0 0 3px 0;font-size:9.3pt;line-height:1.32}
 
   /* Compact contact */
-  .kv{margin:5px 0;gap:8px;grid-template-columns:20px 1fr}
-  .kv svg,.kv img{width:18px !important;height:18px !important}
+  .kv{margin:4px 0;gap:7px;grid-template-columns:18px 1fr;font-size:9pt}
+  .kv svg,.kv img{width:16px !important;height:16px !important}
 
   /* Compact chips */
-  .chip{padding:4px 8px;font-size:12px;margin:2px 3px 0 0}
+  .chip{padding:3px 7px;font-size:8.5pt;margin:2px 3px 0 0}
 
   /* Compact skill tiles */
-  .skill-tiles{gap:6px;grid-template-columns:repeat(2,1fr)}
+  .skill-tiles{gap:5px;grid-template-columns:repeat(2,1fr)}
   .skill-tiles:not(.two-cols){grid-template-columns:1fr}
-  .skill-tile{padding:8px 10px}
-  .skill-title{font-size:12.5px;line-height:1.3}
-  .skill-desc{font-size:11px;margin-top:3px;line-height:1.3}
+  .skill-tile{padding:6px 8px}
+  .skill-title{font-size:8.8pt;line-height:1.25}
+  .skill-desc{font-size:7.8pt;margin-top:2px;line-height:1.25}
 
   /* Compact education */
-  .edu-item{margin:6px 0;font-size:13.5px;line-height:1.4}
+  .edu-item{margin:5px 0;font-size:9pt;line-height:1.32}
   .edu-item .university{margin-bottom:2px}
 
   /* Compact footer */
-  footer{margin-top:12px;font-size:11px}
+  footer{margin-top:9px;font-size:7.8pt}
 
   /* Disable hover effects in print */
   .chip:hover,.skill-tile:hover,.btn:hover{background:var(--chip);border-color:var(--border);transform:none;box-shadow:none}
 }
 
-/* Make LinkedIn icon dark in light mode and light in dark mode */
-.kv img[alt*="LinkedIn"]{filter:invert(1)}
+/* Contact icons are white-filled: invert to dark in light mode, leave white in dark mode */
+.kv img{filter:invert(1)}
 @media (prefers-color-scheme: dark){
   :root{
     /* Adjust profile background for dark mode */
     --profile-bg:color-mix(in oklab, var(--accent) 3%, var(--sidebar));
   }
-  .kv img[alt*="LinkedIn"]{filter:none}
+  .kv img{filter:none}
   .profile{background:var(--profile-bg)}
 }
 

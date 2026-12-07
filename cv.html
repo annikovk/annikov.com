@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Konstantin Annikov — Resume</title>
     <meta name="description" content="Resume of Konstantin Annikov — Director, Worldwide Customer Service"/>
+    <link rel="icon" href="/favicon.ico" sizes="any"/>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"/>
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"/>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+    <link rel="manifest" href="/site.webmanifest"/>
+    <meta name="theme-color" content="#0b0c0f"/>
     <link rel="stylesheet" href="assets/css/style.css"/>
 </head>
 <body>
@@ -18,7 +24,7 @@
             </div>
         </div>
         <div class="actions">
-            <a id="printBtn" href="#" onclick="window.print();return false" class="btn">Print</a>
+            <a id="printBtn" href="apps/cv-pdf/cv-pdf.php?lang=en" target="_blank" rel="noopener" class="btn">PDF</a>
             <button id="langToggle" class="btn" type="button" aria-label="Switch language">RU</button>
         </div>
         <div class="print-website">
@@ -35,8 +41,8 @@
                     <div><a href="tel:+31629105438">+31 6 29 10 54 38</a></div> <!-- EDIT: Phone -->
                 </div>
                 <div class="kv">
-                    <img src="assets/images/telegram.svg" alt="Phone" width="18" height="18"/>
-                    <div><a href="https://t.me/annikovk">t.me/annikovk</a></div> <!-- EDIT: Phone -->
+                    <img src="assets/images/telegram.svg" alt="Telegram" width="18" height="18"/>
+                    <div><a href="https://t.me/annikovk">t.me/annikovk</a></div> <!-- EDIT: Telegram -->
                 </div>
                 <div class="kv">
                     <img src="assets/images/mail.svg" alt="Email" width="18" height="18"/>
@@ -54,32 +60,36 @@
             </section>
 
             <section>
-                <h2>Technical Skills</h2>
+                <h2>Manager Skills</h2>
                 <div class="skill-tiles two-cols">
-                    <div class="skill-tile"><div class="skill-title">AI & Agentic Systems</div><div class="skill-desc">LLMs, prompt engineering, AI automation</div></div>
-                    <div class="skill-tile"><div class="skill-title">Networking</div><div class="skill-desc">web servers, DNS, firewalls, mail</div></div>
-                    <div class="skill-tile"><div class="skill-title">OSes</div><div class="skill-desc">Linux, Windows, macOS (CLI)</div></div>
-                    <div class="skill-tile"><div class="skill-title">GoLang</div></div>
-                    <div class="skill-tile"><div class="skill-title">CI/CD (basics)</div></div>
-                    <div class="skill-tile"><div class="skill-title">k8s (basics)</div></div>
+                    <div class="skill-tile">
+                        <div class="skill-title">Project management</div>
+                        <div class="skill-desc">Stakeholder mapping → delivery</div>
+                    </div>
+                    <div class="skill-tile">
+                        <div class="skill-title">People management</div>
+                        <div class="skill-desc">100+ people: product, devs, Support, TAMs</div>
+                    </div>
+                    <div class="skill-tile">
+                        <div class="skill-title">Product management</div>
+                        <div class="skill-desc">Full lifecycle: GTM, launch, iterate</div>
+                    </div>
+                    <div class="skill-tile">
+                        <div class="skill-title">Support management</div>
+                        <div class="skill-desc">CSAT, SLA, quality, self-service</div>
+                    </div>
                 </div>
             </section>
 
             <section>
-                <h2>Manager Skills</h2>
-                <div class="skill-tiles">
-                    <div class="skill-tile">
-                        <div class="skill-title">Project management</div>
-                        <div class="skill-desc">From stakeholder mapping to closeout</div>
-                    </div>
-                    <div class="skill-tile">
-                        <div class="skill-title">People management</div>
-                        <div class="skill-desc">Hired and managed 40+ engineers</div>
-                    </div>
-                    <div class="skill-tile">
-                        <div class="skill-title">Support management</div>
-                        <div class="skill-desc">CSAT, SLA, quality, self-service, partnerships</div>
-                    </div>
+                <h2>Technical Skills</h2>
+                <div class="skill-tiles two-cols">
+                    <div class="skill-tile"><div class="skill-title">AI & Agentic Systems</div><div class="skill-desc">Support agents (Agentic SDK), AI Routing, AI Review</div></div>
+                    <div class="skill-tile"><div class="skill-title">GoLang</div><div class="skill-desc">Middle SWE level</div></div>
+                    <div class="skill-tile"><div class="skill-title">Networking</div><div class="skill-desc">web servers, DNS, firewalls, mail</div></div>
+                    <div class="skill-tile"><div class="skill-title">OSes</div><div class="skill-desc">Linux, Windows, macOS (CLI)</div></div>
+                    <div class="skill-tile"><div class="skill-title">CI/CD</div></div>
+                    <div class="skill-tile"><div class="skill-title">k8s</div></div>
                 </div>
             </section>
 
@@ -101,6 +111,14 @@
         </aside>
 
         <div id="content">
+            <section class="profile">
+                <h2>Summary</h2>
+                <p>Customer Service leader with <b>10+ years</b> in B2B and B2C software support.</p>
+                <p>Currently heading a <b>100+ person</b> worldwide organization at JetBrains — Support Operations, Technical Account Management, Sales Support, Technical Support, and development teams.</p>
+                <p>I turn support into a strategic, data-driven function: built <b>Enterprise Support</b> from scratch (€1M+ in year two), cut SLA from days to hours, and rolled out AI automation across the org.</p>
+                <p><b>Target role:</b> Director of Customer Service / VP of Customer Experience</p>
+            </section>
+
             <section>
                 <h2>Work Experience</h2>
 
@@ -115,11 +133,12 @@
                     </div>
                     <ul class="list">
                         <li>Leading Customer Service department with <b>100+ people</b>, overseeing Support Operations, Technical Account Management, Sales Support, and Technical Support teams.</li>
+                        <li>Grew the leadership layer — hired managers and team leads, defined career frameworks, and built cross-functional partnerships with Product, Sales, and C-level stakeholders.</li>
                         <li>Increased <b>CSAT by 14%</b>, reduced <b>SLA from 3+ days to 2 hours</b>, and implemented <b>ticket quality reviews</b>.</li>
                         <li>Rolled out AI automation across <b>10+ teams</b>, including routing, sentiment detection, severity assessment, and post-analysis.</li>
                         <li>Built <b>Enterprise Support</b> from scratch — generated <b>€1M+ profit in the 2nd year</b>.</li>
-                        <li>Scaled <b>support chatbot</b> to <b>8K+ chats/month</b> with <b>80% CSAT</b> and <b>85% deflection rate</b> (<b>86K+ chats</b> since launch).</li>
-                        <li>Launched <b>agentic-triage</b>: AI agents in YouTrack, Zendesk and web chat handling <b>~13K tickets/month</b>, 9K+ of them from external customers.</li>
+                        <li>Scaled <b>support chatbot</b> to <b>8K+ chats/month</b> with <b>80% CSAT</b> and <b>85% deflection rate</b>.</li>
+                        <li>Launched <b>agentic-triage</b>: AI agents in YouTrack, Zendesk and web chat handling <b>~13K tickets/month</b>.</li>
                         <li>Established data-driven feedback loops for product teams, automating insights into top bugs and feature requests.</li>
                     </ul>
                 </div>
@@ -134,18 +153,13 @@
                         <div class="when-where">2014–2019 • Novosibirsk, Russia</div>
                     </div>
                     <ul>
-                        <li>Managed a team of 5 engineers out of 8 total support teams.</li>
+                        <li>Led a 5-engineer team within an 8-team support organization.</li>
                         <li>Reviewed and analyzed <b>1000+ tickets</b> with negative CSAT to identify patterns and improve processes.</li>
                         <li>Authored <b>500+ knowledge base articles</b> to reduce repeat tickets and improve customer self-service.</li>
                     </ul>
                 </div>
             </section>
 
-            <section class="profile">
-                <h2>About Me</h2>
-                <p>Geek by nature, passionate about customer support as a strategic driver of product success, and balanced by strong family values that ensure stability and long-term effectiveness.</p>
-                <p><b>Target role:</b> Director of Customer Service / VP Customer Support • <b>Desired compensation:</b> €300,000+/year</p>
-            </section>
         </div>
     </main>
 
@@ -186,7 +200,7 @@
             lang: 'ru',
             docTitle: 'Константин Анников — Резюме',
             metaDesc: 'Резюме Константина Анникова — Директор по обслуживанию клиентов',
-            print: 'Печать',
+            print: 'PDF',
             email: 'Почта',
             linkedin: 'LinkedIn',
             roleTitle: 'Директор по обслуживанию клиентов',
@@ -217,32 +231,36 @@
             </section>
 
             <section>
-                <h2>Технические навыки</h2>
+                <h2>Навыки менеджера</h2>
                 <div class="skill-tiles two-cols">
-                    <div class="skill-tile"><div class="skill-title">AI и агентные системы</div><div class="skill-desc">LLM, prompt engineering, AI-автоматизация</div></div>
-                    <div class="skill-tile"><div class="skill-title">Сети</div><div class="skill-desc">веб‑серверы, DNS, фаерволы, почта</div></div>
-                    <div class="skill-tile"><div class="skill-title">ОС</div><div class="skill-desc">Linux, Windows, macOS (CLI)</div></div>
-                    <div class="skill-tile"><div class="skill-title">GoLang</div></div>
-                    <div class="skill-tile"><div class="skill-title">CI/CD (база)</div></div>
-                    <div class="skill-tile"><div class="skill-title">k8s (база)</div></div>
+                    <div class="skill-tile">
+                        <div class="skill-title">Управление проектами</div>
+                        <div class="skill-desc">Картирование стейкхолдеров → деливери</div>
+                    </div>
+                    <div class="skill-tile">
+                        <div class="skill-title">Управление людьми</div>
+                        <div class="skill-desc">100+ человек: продукт, разработка, Support, TAMs</div>
+                    </div>
+                    <div class="skill-tile">
+                        <div class="skill-title">Управление продуктом</div>
+                        <div class="skill-desc">Полный цикл: GTM, запуск, итерации</div>
+                    </div>
+                    <div class="skill-tile">
+                        <div class="skill-title">Управление поддержкой</div>
+                        <div class="skill-desc">CSAT, SLA, качество, самообслуживание</div>
+                    </div>
                 </div>
             </section>
 
             <section>
-                <h2>Навыки менеджера</h2>
-                <div class="skill-tiles">
-                    <div class="skill-tile">
-                        <div class="skill-title">Управление проектами</div>
-                        <div class="skill-desc">От картирования стейкхолдеров до закрытия проекта</div>
-                    </div>
-                    <div class="skill-tile">
-                        <div class="skill-title">Управление людьми</div>
-                        <div class="skill-desc">Нанял и руководил 40+ инженерами</div>
-                    </div>
-                    <div class="skill-tile">
-                        <div class="skill-title">Управление поддержкой</div>
-                        <div class="skill-desc">CSAT, SLA, качество, самообслуживание, партнёрства</div>
-                    </div>
+                <h2>Технические навыки</h2>
+                <div class="skill-tiles two-cols">
+                    <div class="skill-tile"><div class="skill-title">AI и агентные системы</div><div class="skill-desc">Агенты для поддержки (Agentic SDK), AI Routing, AI Review</div></div>
+                    <div class="skill-tile"><div class="skill-title">GoLang</div><div class="skill-desc">уровень Middle SWE</div></div>
+                    <div class="skill-tile"><div class="skill-title">Сети</div><div class="skill-desc">веб‑серверы, DNS, фаерволы, почта</div></div>
+                    <div class="skill-tile"><div class="skill-title">ОС</div><div class="skill-desc">Linux, Windows, macOS (CLI)</div></div>
+                    <div class="skill-tile"><div class="skill-title">CI/CD</div></div>
+                    <div class="skill-tile"><div class="skill-title">k8s</div></div>
                 </div>
             </section>
 
@@ -263,6 +281,14 @@
             </section>
             `,
             contentHTML: `
+            <section class="profile">
+                <h2>Коротко о себе</h2>
+                <p>Лидер в области обслуживания клиентов с <b>10+ годами</b> опыта в B2B- и B2C-софте.</p>
+                <p>Сейчас руковожу глобальной организацией <b>100+ человек</b> в JetBrains — Support Operations, Technical Account Management, Sales Support, Technical Support и команды разработки.</p>
+                <p>Превращаю поддержку в стратегическую, data-driven функцию: построил <b>Enterprise Support</b> с нуля (€1M+ во 2-й год), сократил SLA с дней до часов и внедрил AI-автоматизацию по всей организации.</p>
+                <p><b>Целевая роль:</b> Директор по обслуживанию клиентов / VP of Customer Experience</p>
+            </section>
+
             <section>
                 <h2>Опыт работы</h2>
 
@@ -277,11 +303,12 @@
                     </div>
                     <ul class="list">
                         <li>Руковожу отделом обслуживания клиентов с <b>100+ людьми</b>, управляю Support Operations, Technical Account Management, Sales Support и Technical Support командами.</li>
+                        <li>Развивал управленческий слой — нанимал менеджеров и тимлидов, выстраивал карьерные треки и кросс-функциональные партнёрства с Product, Sales и C-level.</li>
                         <li>Повысил <b>CSAT на 14%</b>, сократил <b>SLA с 3+ дней до 2 часов</b> и внедрил <b>ревью качества тикетов</b>.</li>
                         <li>Запустил AI‑автоматизацию в <b>10+ командах</b>: маршрутизация, тональность, срочность и пост‑анализ.</li>
                         <li>Построил <b>Enterprise Support</b> с нуля — <b>€1M+ прибыли во 2‑й год</b>.</li>
-                        <li>Масштабировал <b>чат‑бот поддержки</b> до <b>8K+ чатов/месяц</b> с <b>80% CSAT</b> и <b>85% deflection rate</b> (<b>86K+ чатов</b> с запуска).</li>
-                        <li>Запустил <b>agentic-triage</b>: AI‑агенты в YouTrack, Zendesk и веб‑чате обрабатывают <b>~13K тикетов/месяц</b>, из них 9K+ от внешних клиентов.</li>
+                        <li>Масштабировал <b>чат‑бот поддержки</b> до <b>8K+ чатов/месяц</b> с <b>80% CSAT</b> и <b>85% deflection rate</b>.</li>
+                        <li>Запустил <b>agentic-triage</b>: AI‑агенты в YouTrack, Zendesk и веб‑чате обрабатывают <b>~13K тикетов/месяц</b>.</li>
                         <li>Наладил data‑driven фидбек‑петли для продуктовых команд, автоматизировав инсайты по топ‑багах и фичам.</li>
                     </ul>
                 </div>
@@ -296,17 +323,11 @@
                         <div class="when-where">2014–2019 • Новосибирск, Россия</div>
                     </div>
                     <ul>
-                        <li>Руководил командой из 5 инженеров среди 8 команд поддержки.</li>
+                        <li>Руководил командой из 5 инженеров в составе отдела поддержки из 8 команд.</li>
                         <li>Проанализировал <b>1000+ тикетов</b> с негативным CSAT для выявления паттернов и улучшения процессов.</li>
                         <li>Написал <b>500+ статей</b> базы знаний для снижения повторных обращений и развития самообслуживания.</li>
                     </ul>
                 </div>
-            </section>
-
-            <section class="profile">
-                <h2>О себе</h2>
-                <p>Гик по натуре, считаю поддержку стратегическим драйвером успеха продукта; уравновешен семейными ценностями, которые обеспечивают стабильность и долгосрочную эффективность.</p>
-                <p><b>Целевая роль:</b> Директор по обслуживанию клиентов / VP Customer Support • <b>Желаемая компенсация:</b> €300 000+/год</p>
             </section>
             `
         };
@@ -314,7 +335,7 @@
         function apply(langObj) {
             document.title = langObj.docTitle;
             if (metaDesc) metaDesc.setAttribute('content', langObj.metaDesc);
-            if (printBtn) printBtn.textContent = langObj.print;
+            if (printBtn) { printBtn.textContent = langObj.print; printBtn.href = 'apps/cv-pdf/cv-pdf.php?lang=' + langObj.lang; }
             if (emailBtn) emailBtn.textContent = langObj.email;
             if (linkedinBtn) linkedinBtn.textContent = langObj.linkedin;
             if (roleTitleEl) roleTitleEl.textContent = langObj.roleTitle;
@@ -327,7 +348,7 @@
         function applyEN() {
             document.title = EN.docTitle;
             if (metaDesc) metaDesc.setAttribute('content', EN.metaDesc);
-            if (printBtn) printBtn.textContent = EN.print;
+            if (printBtn) { printBtn.textContent = EN.print; printBtn.href = 'apps/cv-pdf/cv-pdf.php?lang=' + EN.lang; }
             if (emailBtn) emailBtn.textContent = EN.email;
             if (linkedinBtn) linkedinBtn.textContent = EN.linkedin;
             if (roleTitleEl) roleTitleEl.textContent = EN.roleTitle;
